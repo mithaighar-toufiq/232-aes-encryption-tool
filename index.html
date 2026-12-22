@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>232 AES Encryption Tool - Cybersecurity</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <svg class="logo" viewBox="0 0 64 64" role="img" aria-label="AES Encryption Tool logo">
+    <rect x="8" y="8" width="48" height="48" rx="8" fill="#14532d"/>
+    <rect x="16" y="16" width="13" height="13" fill="#86efac"/>
+    <rect x="35" y="16" width="13" height="13" fill="#22c55e"/>
+    <rect x="16" y="35" width="13" height="13" fill="#22c55e"/>
+    <rect x="35" y="35" width="13" height="13" fill="#dcfce7"/>
+  </svg>
+  <div>
+    <p class="kicker">Project 232 - Cybersecurity</p>
+    <h1>AES Encryption Tool</h1>
+    <p class="sub">AES-256-GCM with a password-derived key (PBKDF2), fully local.</p>
+  </div>
+</header>
+
+<main>
+  <section id="fallback" class="card fallback" hidden>
+    <h2>WebCrypto is not available here</h2>
+    <p>Your browser did not expose <code>crypto.subtle</code> in this context, so encryption is disabled. WebCrypto requires a secure context: opening this file directly usually counts, but some browsers or settings block it on <code>file://</code>. Try a current Chrome, Edge or Firefox, or serve this folder from <code>http://localhost</code>. No fake crypto is substituted.</p>
+  </section>
+
+  <section class="card">
+    <h2>Encrypt</h2>
+    <label for="plainIn">Message</label>
+    <textarea id="plainIn" rows="3" placeholder="Type the message to encrypt.">Secret meeting notes for Friday</textarea>
+    <label for="encPass">Password (never stored, never sent anywhere)</label>
+    <input id="encPass" type="password" autocomplete="new-password" placeholder="Choose a strong password">
+    <p class="note" id="strength">Password strength: -</p>
+    <button id="encBtn" type="button">Encrypt</button>
+    <label for="bundleOut">Encrypted bundle (copy this whole block; it contains salt + IV + ciphertext)</label>
+    <textarea id="bundleOut" rows="4" readonly placeholder="Encrypted bundle appears here."></textarea>
+    <p class="note">Format: <code>AES256GCM-PBKDF2</code> header, then Base64 salt, IV and ciphertext separated by dots. A fresh random salt and IV are generated for every encryption, so the same message and password never produce the same bundle twice.</p>
+  </section>
+
+  <section class="card">
+    <h2>Decrypt</h2>
+    <label for="bundleIn">Encrypted bundle</label>
+    <textarea id="bundleIn" rows="4" placeholder="Paste a bundle produced above."></textarea>
+    <div class="row">
+      <button id="copyBtn" type="button" class="secondary">Copy bundle from Encrypt box</button>
+    </div>
+    <label for="decPass">Password</label>
+    <input id="decPass" type="password" autocomplete="current-password" placeholder="Password used to encrypt">
+    <button id="decBtn" type="button">Decrypt</button>
+    <label for="plainOut">Recovered message</label>
+    <textarea id="plainOut" rows="3" readonly placeholder="Decrypted message appears here."></textarea>
+    <p id="error" class="error" role="alert"></p>
+    <p class="note">Try decrypting with a wrong password: AES-GCM authentication fails and you get a clear error, not garbled text. That integrity check is the point of GCM mode.</p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ul>
+      <li><strong>PBKDF2-HMAC-SHA-256, 210,000 iterations</strong> turns your password plus a random 16-byte salt into a 256-bit key. The iteration count makes password guessing expensive.</li>
+      <li><strong>AES-256-GCM</strong> encrypts with a random 12-byte IV and appends an authentication tag, so tampering or a wrong password is detected.</li>
+      <li>Salt and IV are not secret; they travel inside the bundle. The password is the only secret, and it is never stored by this page.</li>
+      <li>Defensive and educational only, for learning and your own systems only. Never test other people's systems without permission.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script src="script.js"></script>
+</body>
+</html>
